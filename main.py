@@ -71,9 +71,13 @@ def create_student(student: Student):
     return {"message": "Student created", "id": new_id, "student": student}
 
 @app.get("/students")
-def list_students():
+def list_students(course: str |None = None):
     conn = get_connection()
-    rows = conn.execute("SELECT * FROM students").fetchall()
+    if course:
+        rows = conn.execute("SELECT * FROM students WHERE course = ?", (course,)).fetchall()
+    else:
+        rows = conn.execute("SELECT * FROM students").fetchall()
+
     conn.close()
     return [dict(row) for row in rows]
 
