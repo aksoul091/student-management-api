@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Manager</title>
+</head>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        max-width: 600px;
+        margin: 40px auto;
+        padding: 20px;
+        background: #f4f6f8;
+    }
+    h1 {
+        color: #1a3a5c;
+    }
+    input {
+        padding: 8px;
+        margin: 4px 2px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+    }
+    button {
+        padding: 8px 16px;
+        background: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+    li {
+        background: white;
+        padding: 10px;
+        margin: 6px 0;
+        border-radius: 6px;
+        list-style: none;
+    }
+    ul {
+        padding: 0;
+    }
+</style>
+
+<body>
+    <h1>Student Manager</h1>
+
+    <input id="name" placeholder="Name">
+    <input id="course" placeholder="Course">
+    <input id="marks" type="number" placeholder="Marks">
+    <button id="addBtn">Add Student</button>
+
+    <h2>Students</h2>
+    <ul id="studentList"></ul>
+
+    
+
+<script>
+    async function loadStudents() {
+        const res = await fetch("http://127.0.0.1:8000/students");
+        const students = await res.json();
+        const list = document.getElementById("studentList");
+        list.innerHTML = "";
+        students.forEach(s => {
+            const li = document.createElement("li");
+            li.textContent = `${s.name} - ${s.course} - ${s.marks} marks`;
+
+const del = document.createElement("button");
+del.textContent = "Delete";
+del.style.background = "#dc2626";
+del.style.marginLeft = "10px";
+del.onclick = async () => {
+    await fetch(`http://127.0.0.1:8000/students/${s.id}`, {
+        method: "DELETE"
+    });
+    loadStudents();
+};
+li.appendChild(del);
+list.appendChild(li);
+        });
+    }
+    loadStudents();
+
+    document.getElementById("addBtn").addEventListener("click", async () => {
+    const name = document.getElementById("name").value;
+    const course = document.getElementById("course").value;
+    const marks = document.getElementById("marks").value;
+
+    await fetch("http://127.0.0.1:8000/students", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            name: name,
+            course: course,
+            marks: Number(marks)
+        })
+    });
+
+    loadStudents();
+});
+</script>
+</body>
+</html>
